@@ -36,10 +36,10 @@ ball(head,-.39,-.27,.49,.29,.22,.18,furLight);ball(head,.39,-.27,.49,.29,.22,.18
 function ear(side){const e=new THREE.Group();e.position.set(side*.55,.39,.10);e.rotation.z=side*.52;e.rotation.x=-.62;head.add(e);ball(e,0,.015,0,.23,.125,.16,fur);ball(e,side*.025,-.035,.105,.15,.075,.045,dark);return e}
 const earL=ear(-1),earR=ear(1);
 const eyes=[];
-for(const x of [-.35,.35]){const eye=new THREE.Group();eye.position.set(x,.13,.60);head.add(eye);ball(eye,0,0,0,.205,.225,.09,white);ball(eye,0,0,.075,.15,.18,.06,gold);ball(eye,0,0,.125,.067,.13,.035,black);ball(eye,-.035,.07,.15,.035,.045,.02,white);eyes.push(eye)}
-ball(head,0,-.17,.69,.07,.05,.05,dark);ball(head,0,-.29,.65,.038,.078,.03,dark);
-for(const side of [-1,1]){ball(head,side*.16,-.28,.66,.19,.15,.13,furLight);for(let k=0;k<3;k++)ball(head,side*(.58+k*.045),-.05-k*.09,.22,.09,.045,.07,furLight)}
-for(const side of [-1,1]){const whisk=new THREE.Group();whisk.position.set(side*.45,-.25,.55);head.add(whisk);for(let i=0;i<3;i++){const line=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.48,6),mat(0xd9d4dd));line.rotation.z=side*(.25+(i-1)*.16);line.rotation.x=Math.PI/2;line.position.set(side*.19,(i-1)*.09,.02);whisk.add(line)}}
+for(const x of [-.35,.35]){const eye=new THREE.Group();eye.position.set(x,.13,.615);head.add(eye);ball(eye,0,0,0,.215,.235,.095,mat(0x252630,.28));ball(eye,0,0,.045,.177,.195,.075,white);ball(eye,0,0,.105,.151,.174,.064,gold);ball(eye,0,0,.151,.071,.137,.04,black);ball(eye,-.042,.075,.185,.039,.05,.022,mat(0xffffff,.12));ball(eye,.045,-.055,.184,.016,.022,.012,mat(0xffffff,.18));eyes.push(eye)}
+ball(head,0,-.18,.715,.075,.052,.055,mat(0x29232b,.55));ball(head,0,-.29,.685,.035,.075,.028,dark);
+for(const side of [-1,1]){ball(head,side*.17,-.29,.665,.205,.145,.14,furLight);for(let k=0;k<3;k++)ball(head,side*(.57+k*.045),-.055-k*.085,.27,.075,.035,.045,furLight)}
+for(const side of [-1,1]){const whisk=new THREE.Group();whisk.position.set(side*.48,-.29,.61);head.add(whisk);for(let i=0;i<3;i++){const line=new THREE.Mesh(new THREE.CylinderGeometry(.005,.008,.62,6),mat(0xd9d4dd,.65));line.rotation.z=side*(.12+(i-1)*.12);line.rotation.x=Math.PI/2;line.position.set(side*.24,(i-1)*.085,.02);whisk.add(line)}}
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.49,.075,12,48),purple);collar.position.set(0,-.5,.08);collar.rotation.x=Math.PI/2;head.add(collar);const tag=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),mat(0xf1c2df));tag.position.set(0,-.68,.53);head.add(tag);
 const tagMark=new THREE.Mesh(new THREE.TorusGeometry(.035,.009,8,20),mat(0x7139c8));tagMark.position.set(0,-.68,.625);head.add(tagMark);
 const legs=[];for(const x of [-.62,.62])for(const z of [-.72,.72]){const leg=new THREE.Group();leg.position.set(x,.43,z);cat.add(leg);ball(leg,0,-.14,0,.24,.34,.27,fur);ball(leg,0,-.34,.10,.27,.14,.31,fur);for(const toe of [-.12,0,.12])ball(leg,toe,-.37,.32,.06,.06,.05,fur);addSoftCoat(leg,0,-.15,0,.235,.33,.26,200);legs.push(leg)}
