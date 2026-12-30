@@ -10,7 +10,7 @@
 <section class="actions"><button class="action" data-action="feed"><span>🥣</span>Покормить</button><button class="action" data-action="play"><span>🧶</span>Поиграть</button><button class="action" data-action="pet"><span>🖐️</span>Погладить</button><button class="action" data-action="sleep"><span>🌙</span>Отдых</button></section><div class="message" id="message">Пряник оглядывает свой уютный дом.</div><nav class="nav"><span><b>⌂</b>Дом</span><span><b>▣</b>Задания</span><span><b>🐾</b>Друзья</span><span><b>▧</b>Альбом</span></nav></main>
 <script type="module">
 import * as THREE from 'three';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
 const host=document.getElementById('world'),scene=new THREE.Scene();scene.background=new THREE.Color(0xdcc9ef);scene.fog=new THREE.Fog(0xdcc9ef,11,24);
 const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,4.5,10.5);camera.lookAt(0,1.35,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.prepend(renderer.domElement);
@@ -26,35 +26,26 @@ const sofa=box(2.5,.7,1,0x9870bb,3,.45,-2);box(2.5,.9,.35,0x8056a7,3,.95,-2.35);
 const post= new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,1.45,16),mat(0xc99b75));post.position.set(4,.75,1.4);post.castShadow=true;scene.add(post);const base=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.16,24),mat(0x9c6fc2));base.position.set(4,.08,1.4);scene.add(base);
 const plantPot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.48,20),mat(0xc88eae));plantPot.position.set(-4,.24,-1);scene.add(plantPot);for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat(0x719c83));leaf.position.set(-4+Math.sin(i*1.25)*.28,.8+Math.cos(i)*.18,-1+Math.cos(i*1.25)*.2);leaf.scale.set(.65,1.8,.6);leaf.rotation.z=(i-2)*.35;scene.add(leaf)}
 const cat=new THREE.Group();scene.add(cat);cat.position.set(0,0,.6);
-const fur=mat(0x50515c,.92),furLight=mat(0x777985,.95),dark=mat(0x292a34),gold=mat(0xd9df79,.3),black=mat(0x171923,.25),pink=mat(0xb97891),purple=mat(0x8a4cce,.5),white=mat(0xf1e9f5);
+const fur=mat(0x3f4046,.88),furLight=mat(0x65666d,.92),dark=mat(0x292a34),gold=mat(0xdfe982,.22),black=mat(0x171923,.25),pink=mat(0xb97891),purple=mat(0x8a4cce,.5),white=mat(0xf1e9f5);
 function ball(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function addSoftCoat(parent,cx,cy,cz,rx,ry,rz,count){const geo=new THREE.ConeGeometry(.012,.075,5);geo.translate(0,.0375,0);const coat=new THREE.InstancedMesh(geo,fur,count);const dummy=new THREE.Object3D();const normal=new THREE.Vector3();for(let i=0;i<count;i++){const u=Math.random()*Math.PI*2,v=Math.acos(2*Math.random()-1);normal.set(Math.sin(v)*Math.cos(u),Math.cos(v),Math.sin(v)*Math.sin(u));dummy.position.set(cx+normal.x*rx,cy+normal.y*ry,cz+normal.z*rz);const n=new THREE.Vector3(normal.x/rx,normal.y/ry,normal.z/rz).normalize();dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);dummy.rotateY(Math.random()*Math.PI*2);const s=.65+Math.random()*.8;dummy.scale.set(s,s,s);dummy.updateMatrix();coat.setMatrixAt(i,dummy.matrix)}coat.instanceMatrix.needsUpdate=true;coat.castShadow=true;parent.add(coat)}
-ball(cat,0,.75,0,.88,.72,1.05,fur);addSoftCoat(cat,0,.75,0,.86,.71,1.02,2200);
+ball(cat,0,.72,0,.98,.72,1.08,fur);addSoftCoat(cat,0,.72,0,.96,.71,1.05,2600);
 const head=new THREE.Group();head.position.set(0,1.55,.45);cat.add(head);
-ball(head,0,0,0,.78,.72,.66,fur);addSoftCoat(head,0,0,0,.765,.705,.65,1800);
+ball(head,0,0,0,.82,.75,.68,fur);addSoftCoat(head,0,0,0,.805,.735,.67,2100);
 ball(head,-.43,-.27,.48,.34,.27,.24,furLight);ball(head,.43,-.27,.48,.34,.27,.24,furLight);
-function ear(side){const e=new THREE.Group();e.position.set(side*.53,.39,.12);e.rotation.z=side*.48;e.rotation.x=-.62;head.add(e);ball(e,0,.02,0,.27,.19,.18,fur);ball(e,0,.025,.145,.16,.105,.035,pink);return e}
+function ear(side){const e=new THREE.Group();e.position.set(side*.53,.39,.12);e.rotation.z=side*.48;e.rotation.x=-.92;head.add(e);ball(e,0,.02,0,.27,.19,.18,fur);ball(e,0,.025,.145,.16,.105,.035,pink);return e}
 const earL=ear(-1),earR=ear(1);
 const eyes=[];
-for(const x of [-.3,.3]){const eye=new THREE.Group();eye.position.set(x,.12,.56);head.add(eye);ball(eye,0,0,0,.19,.22,.09,white);ball(eye,0,0,.075,.125,.16,.06,gold);ball(eye,0,0,.125,.065,.115,.035,black);ball(eye,-.035,.07,.15,.035,.045,.02,white);eyes.push(eye)}
+for(const x of [-.32,.32]){const eye=new THREE.Group();eye.position.set(x,.12,.56);head.add(eye);ball(eye,0,0,0,.205,.235,.09,white);ball(eye,0,0,.075,.15,.18,.06,gold);ball(eye,0,0,.125,.067,.13,.035,black);ball(eye,-.035,.07,.15,.035,.045,.02,white);eyes.push(eye)}
 ball(head,0,-.17,.69,.085,.06,.06,pink);ball(head,0,-.29,.65,.045,.1,.035,dark);
 for(const side of [-1,1]){ball(head,side*.16,-.28,.66,.19,.15,.13,furLight);for(let k=0;k<3;k++)ball(head,side*(.58+k*.045),-.05-k*.09,.22,.09,.045,.07,furLight)}
 for(const side of [-1,1]){const whisk=new THREE.Group();whisk.position.set(side*.45,-.25,.55);head.add(whisk);for(let i=0;i<3;i++){const line=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.48,6),mat(0xd9d4dd));line.rotation.z=side*(.25+(i-1)*.16);line.rotation.x=Math.PI/2;line.position.set(side*.19,(i-1)*.09,.02);whisk.add(line)}}
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.49,.075,12,48),purple);collar.position.set(0,-.5,.08);collar.rotation.x=Math.PI/2;head.add(collar);const tag=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),mat(0xf1c2df));tag.position.set(0,-.68,.53);head.add(tag);
 const tagMark=new THREE.Mesh(new THREE.TorusGeometry(.035,.009,8,20),mat(0x7139c8));tagMark.position.set(0,-.68,.625);head.add(tagMark);
 const legs=[];for(const x of [-.55,.55])for(const z of [-.62,.65]){const leg=new THREE.Group();leg.position.set(x,.48,z);cat.add(leg);ball(leg,0,-.19,0,.22,.42,.24,fur);ball(leg,0,-.42,.09,.24,.13,.3,furLight);for(const toe of [-.11,0,.11])ball(leg,toe,-.45,.31,.055,.065,.045,fur);addSoftCoat(leg,0,-.2,0,.215,.4,.23,180);legs.push(leg)}
-const tail=new THREE.Group();tail.position.set(.0,.95,-.9);cat.add(tail);for(let i=0;i<8;i++){const t=ball(tail,Math.sin(i*.42)*.17,i*.16,-i*.13,.16,.19,.18,fur);t.position.x=Math.sin(i*.42)*.18}ball(tail,Math.sin(8*.42)*.17,1.28,-1.04,.18,.19,.18,fur);
+const tail=new THREE.Group();tail.position.set(.0,.95,-.9);cat.add(tail);for(let i=0;i<8;i++){const t=ball(tail,Math.sin(i*.42)*.17,i*.16,-i*.13,.16,.19,.18,fur);t.position.x=Math.sin(i*.42)*.18}ball(tail,Math.sin(8*.42)*.17,1.22,-1.00,.19,.2,.19,fur);
 const toy=new THREE.Group();const yarn= new THREE.Mesh(new THREE.SphereGeometry(.22,20,16),mat(0xe978a9));toy.add(yarn);for(let i=0;i<3;i++){const loop=new THREE.Mesh(new THREE.TorusGeometry(.17,.018,8,30),mat(0xffc2dc));loop.rotation.set(i*.8,i*.6,0);toy.add(loop)}toy.position.set(-2,.25,1.2);scene.add(toy);
-// Внешняя детализированная модель Scottish Fold — временная основа до индивидуальной модели Пряника.
-const importedCat=new THREE.Group();scene.add(importedCat);importedCat.visible=false;
-new GLTFLoader().load('https://mint.gg/free-3d-models/download/scottish-fold-cat.glb',gltf=>{
-  const model=gltf.scene;model.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  const scale=1.55/Math.max(size.y,0.001);model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  importedCat.add(model);importedCat.visible=true;cat.visible=false;
-},undefined,error=>console.warn('Не удалось загрузить GLB, оставлена процедурная модель:',error));
+// Пока используем индивидуально настроенную процедурную модель по фото Пряника.
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let mode='idle',modeUntil=0,drag=false,lastX=0,rot=0;
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
 const needs={food:70,love:55,energy:80};const meterEls={food:document.getElementById('food'),love:document.getElementById('love'),energy:document.getElementById('energy')};
