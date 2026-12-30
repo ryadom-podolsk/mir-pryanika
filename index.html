@@ -75,7 +75,7 @@ else if(/как дела|как ты/.test(q)){reply=needs.energy<30?'Немно
 else if(/кто ты|как зовут/.test(q)){reply='Я Пряник! Твой пушистый виртуальный друг.'}
 else if(/пока|до свидания/.test(q)){reply='До встречи! Я буду ждать тебя здесь. Мр-р-р 🐾'}
 return{reply,action}}
-function talkToPryanik(raw){const q=raw.trim();if(!q)return;const result=localPryanikBrain(q);if(result.action)setAction(result.action);sayPryanik(result.reply);rememberConversation(q,result.reply)}
+async function talkToPryanik(raw){const q=raw.trim();if(!q)return;sendChat.disabled=true;try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:pryanikMemory.history.slice(-8),facts:pryanikMemory.facts.slice(-15),needs})});if(!response.ok)throw new Error('AI endpoint unavailable');const data=await response.json();if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Empty AI response');const reply=data.reply.trim().slice(0,1200);if(data.action&&['feed','play','pet','sleep','sit'].includes(data.action))setAction(data.action);sayPryanik(reply);rememberConversation(q,reply)}catch(error){const result=localPryanikBrain(q);if(result.action)setAction(result.action);sayPryanik(result.reply+' (Пока отвечаю в локальном режиме.)');rememberConversation(q,result.reply)}finally{sendChat.disabled=false}}
 function sendMessage(){const value=chatInput.value.trim();if(!value)return;chatInput.value='';talkToPryanik(value)}
 sendChat.addEventListener('click',sendMessage);chatInput.addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
