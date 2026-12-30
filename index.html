@@ -27,9 +27,10 @@ const plantPot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.48,20),mat(0xc8
 const cat=new THREE.Group();scene.add(cat);cat.position.set(0,0,.6);
 const fur=mat(0x50515c,.92),furLight=mat(0x777985,.95),dark=mat(0x292a34),gold=mat(0xd9df79,.3),black=mat(0x171923,.25),pink=mat(0xb97891),purple=mat(0x8a4cce,.5),white=mat(0xf1e9f5);
 function ball(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-ball(cat,0,.75,0,.88,.72,1.05,fur);
+function addSoftCoat(parent,cx,cy,cz,rx,ry,rz,count){const geo=new THREE.ConeGeometry(.012,.075,5);geo.translate(0,.0375,0);const coat=new THREE.InstancedMesh(geo,fur,count);const dummy=new THREE.Object3D();const normal=new THREE.Vector3();for(let i=0;i<count;i++){const u=Math.random()*Math.PI*2,v=Math.acos(2*Math.random()-1);normal.set(Math.sin(v)*Math.cos(u),Math.cos(v),Math.sin(v)*Math.sin(u));dummy.position.set(cx+normal.x*rx,cy+normal.y*ry,cz+normal.z*rz);const n=new THREE.Vector3(normal.x/rx,normal.y/ry,normal.z/rz).normalize();dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);dummy.rotateY(Math.random()*Math.PI*2);const s=.65+Math.random()*.8;dummy.scale.set(s,s,s);dummy.updateMatrix();coat.setMatrixAt(i,dummy.matrix)}coat.instanceMatrix.needsUpdate=true;coat.castShadow=true;parent.add(coat)}
+ball(cat,0,.75,0,.88,.72,1.05,fur);addSoftCoat(cat,0,.75,0,.86,.71,1.02,2200);
 const head=new THREE.Group();head.position.set(0,1.55,.45);cat.add(head);
-ball(head,0,0,0,.78,.72,.66,fur);
+ball(head,0,0,0,.78,.72,.66,fur);addSoftCoat(head,0,0,0,.765,.705,.65,1800);
 ball(head,-.43,-.27,.48,.34,.27,.24,furLight);ball(head,.43,-.27,.48,.34,.27,.24,furLight);
 function ear(side){const e=new THREE.Group();e.position.set(side*.53,.39,.12);e.rotation.z=side*.48;e.rotation.x=-.62;head.add(e);ball(e,0,.02,0,.27,.19,.18,fur);ball(e,0,.025,.145,.16,.105,.035,pink);return e}
 const earL=ear(-1),earR=ear(1);
