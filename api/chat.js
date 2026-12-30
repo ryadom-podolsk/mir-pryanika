@@ -14,10 +14,12 @@ export default async function handler(req, res) {
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 1200) : "";
     if (!message) return res.status(400).json({ error: "Message is required" });
 
-    const history = Array.isArray(body.history) ? body.history.slice(-8).map(item => ({
-      role: "user",
-      content: typeof item.user === "string" ? item.user.slice(0, 500) : ""
-    })).filter(item => item.content) : [];
+    const history = Array.isArray(body.history) ? body.history.slice(-8).flatMap(item => {
+      const turns = [];
+      if (typeof item.user === "string" && item.user.trim()) turns.push({ role: "user", content: item.user.slice(0, 500) });
+      if (typeof item.reply === "string" && item.reply.trim()) turns.push({ role: "assistant", content: item.reply.slice(0, 700) });
+      return turns;
+    }) : [];
     const facts = Array.isArray(body.facts) ? body.facts.slice(-15).filter(x => typeof x === "string").map(x => x.slice(0, 180)) : [];
     const needs = body.needs && typeof body.needs === "object" ? body.needs : {};
     const context = [
