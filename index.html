@@ -56,7 +56,26 @@ document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click'
 const chatInput=document.getElementById('chatInput'),sendChat=document.getElementById('sendChat'),voiceChat=document.getElementById('voiceChat');
 let voiceReplies=false,recognition=null;
 function sayPryanik(text){document.getElementById('speech').textContent=text;document.getElementById('message').textContent=text;if(voiceReplies&&'speechSynthesis'in window){speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='ru-RU';utterance.rate=.96;utterance.pitch=1.18;speechSynthesis.speak(utterance)}}
-function talkToPryanik(raw){const q=raw.toLowerCase().trim();if(!q)return;let reply='Я слушаю тебя 💜 Расскажи мне ещё!';if(/привет|здравствуй|доброе утро|добрый вечер/.test(q)){reply='Мр-р-р! Привет! Я так рад, что ты пришёл!';brainMood='affectionate';lookTarget=0}else if(/есть|голод|покорм|кушать/.test(q)){setAction('feed');reply='Ура, вкусняшка! Спасибо, мой человек! 😺'}else if(/игра|играть|клуб|мяч/.test(q)){setAction('play');reply='Давай! Лови мой клубочек! 🧶'}else if(/спать|сон|устал|отдых/.test(q)){setAction('sleep');reply='Устроюсь поудобнее и немного посплю…';}else if(/сидеть|сядь/.test(q)){setAction('sit');reply='Вот так? Сижу красиво! 🐈'}else if(/любишь|люблю тебя|хороший/.test(q)){setAction('pet');reply='Я тоже тебя люблю. Мр-р-р… 💜'}else if(/как дела|как ты/.test(q)){reply=needs.energy<30?'Немного хочу спать, но рад тебя видеть.':needs.food<30?'Я проголодался. Может, перекусим?':'У меня всё хорошо! Я тут исследую комнату и жду тебя 🐾'}else if(/кто ты|как зовут/.test(q)){reply='Я Пряник! Твой пушистый виртуальный друг.'}sayPryanik(reply)}
+const PRYANIK_MEMORY_KEY='pryanik.memory.v1';
+function loadPryanikMemory(){try{return JSON.parse(localStorage.getItem(PRYANIK_MEMORY_KEY))||{facts:[],history:[]}}catch(e){return{facts:[],history:[]}}}
+let pryanikMemory=loadPryanikMemory();
+function savePryanikMemory(){try{localStorage.setItem(PRYANIK_MEMORY_KEY,JSON.stringify(pryanikMemory))}catch(e){sayPryanik('Не получилось сохранить воспоминание в этом браузере.');}}
+function rememberFact(value){const fact=value.trim().slice(0,180);if(!fact)return;pryanikMemory.facts=pryanikMemory.facts.filter(x=>x.toLowerCase()!==fact.toLowerCase());pryanikMemory.facts.push(fact);pryanikMemory.facts=pryanikMemory.facts.slice(-30);savePryanikMemory()}
+function rememberConversation(user,reply){pryanikMemory.history.push({user:user.slice(0,240),reply:reply.slice(0,240),at:Date.now()});pryanikMemory.history=pryanikMemory.history.slice(-20);savePryanikMemory()}
+function localPryanikBrain(raw){const q=raw.toLowerCase().trim();let reply='Я пока учусь понимать тебя. Можешь рассказать мне о своём дне или предложить поиграть 💜';let action=null;
+if(/запомни[, ]+(.+)/i.test(raw)){const fact=raw.match(/запомни[, ]+(.+)/i)[1];rememberFact(fact);reply='Я сохраню это в своей памяти на этом устройстве. Спасибо, что поделился со мной 💜'}
+else if(/что ты помнишь|что помнишь/.test(q)){reply=pryanikMemory.facts.length?'Я помню вот что: '+pryanikMemory.facts.slice(-5).join('; '):'Пока у меня нет сохранённых воспоминаний. Можешь сказать: «Запомни, …»'}
+else if(/привет|здравствуй|доброе утро|добрый вечер/.test(q)){reply='Мр-р-р! Привет! Я так рад, что ты пришёл!';brainMood='affectionate';lookTarget=0}
+else if(/есть|голод|покорм|кушать/.test(q)){action='feed';reply='Ура, вкусняшка! Спасибо, мой человек! 😺'}
+else if(/игра|играть|клуб|мяч/.test(q)){action='play';reply='Давай! Лови мой клубочек! 🧶'}
+else if(/спать|сон|устал|отдых/.test(q)){action='sleep';reply='Устроюсь поудобнее и немного посплю…'}
+else if(/сидеть|сядь/.test(q)){action='sit';reply='Вот так? Сижу красиво! 🐈'}
+else if(/любишь|люблю тебя|хороший/.test(q)){action='pet';reply='Я тоже к тебе привязался. Мр-р-р… 💜'}
+else if(/как дела|как ты/.test(q)){reply=needs.energy<30?'Немного хочу спать, но рад тебя видеть.':needs.food<30?'Я проголодался. Может, перекусим?':'У меня всё хорошо! Я тут исследую комнату и жду тебя 🐾'}
+else if(/кто ты|как зовут/.test(q)){reply='Я Пряник! Твой пушистый виртуальный друг.'}
+else if(/пока|до свидания/.test(q)){reply='До встречи! Я буду ждать тебя здесь. Мр-р-р 🐾'}
+return{reply,action}}
+function talkToPryanik(raw){const q=raw.trim();if(!q)return;const result=localPryanikBrain(q);if(result.action)setAction(result.action);sayPryanik(result.reply);rememberConversation(q,result.reply)}
 function sendMessage(){const value=chatInput.value.trim();if(!value)return;chatInput.value='';talkToPryanik(value)}
 sendChat.addEventListener('click',sendMessage);chatInput.addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
